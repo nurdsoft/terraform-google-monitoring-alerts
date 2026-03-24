@@ -6,7 +6,7 @@ module "alert_policies" {
   source = "./modules/alert-policies"
   count  = var.enable_alert_policies ? 1 : 0
 
-  gcp_notification_channel        = var.gcp_notification_channel
+  notification_channels        = var.notification_channels
   alert_services_regex            = var.alert_services_regex
   high_request_alert_display_name = var.high_request_alert_display_name
   error_alert_display_name        = var.error_alert_display_name

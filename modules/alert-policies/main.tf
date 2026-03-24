@@ -23,5 +23,5 @@ resource "google_monitoring_alert_policy" "this" {
     }
   }
 
-  notification_channels = var.gcp_notification_channel
+  notification_channels = var.notification_channels
 }

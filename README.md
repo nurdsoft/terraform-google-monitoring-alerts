@@ -49,7 +49,7 @@ module "monitoring" {
 
   enable_alert_policies = true
 
-  gcp_notification_channel = ["projects/my-project/notificationChannels/12345"]
+  notification_channels = ["projects/my-project/notificationChannels/12345"]
   alert_services_regex     = "service-a|service-b|service-c"
 }
 ```
@@ -62,7 +62,7 @@ Use this when you only need a specific component.
 module "alert_policies" {
   source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/alert-policies?ref=main"
 
-  gcp_notification_channel = ["projects/my-project/notificationChannels/12345"]
+  notification_channels = ["projects/my-project/notificationChannels/12345"]
   alert_services_regex     = "service-a|service-b|service-c"
 }
 ```
@@ -183,7 +183,7 @@ $ git push --set-upstream origin feature/abc
 
 | Name | Description | Type | Default | Required |
 |---|---|---|---|---|
-| `gcp_notification_channel` | List of fully-qualified GCP Monitoring notification channel resource IDs to attach to all alert policies (e.g. `projects/my-project/notificationChannels/12345`) | `list(string)` | n/a | yes |
+| `notification_channels` | List of fully-qualified GCP Monitoring notification channel resource IDs to attach to all alert policies (e.g. `projects/my-project/notificationChannels/12345`) | `list(string)` | n/a | yes |
 | `alert_services_regex` | Regex pattern used to match Cloud Run service names (e.g. `service-a\|service-b`) | `string` | n/a | yes |
 
 ### Alert Policies — Cloud Run High Request Rate
