@@ -1,5 +1,5 @@
-variable "notification_channels" {
-  description = "List of Monitoring notification channel IDs."
+variable "gcp_notification_channel" {
+  description = "List of fully-qualified GCP Monitoring notification channel IDs to attach to all alert policies (e.g. \"projects/my-project/notificationChannels/12345\")."
   type        = list(string)
 }
 

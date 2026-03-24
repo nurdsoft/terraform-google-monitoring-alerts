@@ -12,8 +12,8 @@ variable "enable_alert_policies" {
 # Alert Policies – Shared
 # ------------------------------------------------------------------------------
 
-variable "notification_channels" {
-  description = "List of GCP Monitoring notification channel IDs to attach to all alert policies."
+variable "gcp_notification_channel" {
+  description = "List of GCP Monitoring notification channel resource IDs to attach to all alert policies (e.g. \"projects/my-project/notificationChannels/12345\")."
   type        = list(string)
 }
 
