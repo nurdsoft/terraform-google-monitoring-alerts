@@ -1,5 +1,7 @@
 variable "notification_channels" {
-  description = "List of Monitoring notification channel IDs."
+  description = <<-EOT
+    Identifies the notification channels to which notifications should be sent when incidents are opened or closed or when new violations occur on an already opened incident. Each element of this array corresponds to the name field in each of the NotificationChannel objects that are returned from the notificationChannels.list method. The syntax of the entries in this field is projects/[PROJECT_ID]/notificationChannels/[CHANNEL_ID]
+  EOT
   type        = list(string)
 }
 
