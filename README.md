@@ -22,6 +22,62 @@ The project assumes the following:
 
 ---
 
+## Test
+
+**Important Note**: This project includes a [Makefile](https://github.com/nurdsoft/terraform-google-monitoring/blob/main/Makefile) to speed up local development in Terraform. The `make` targets act as a wrapper around Terraform commands. As such, `make` has only been tested/verified on **Linux/Mac OS**. Though, it is possible to [install make using Chocolatey](https://community.chocolatey.org/packages/make), we **do not** guarantee this approach as it has not been tested/verified. You may use the commands in the [Makefile](https://github.com/nurdsoft/terraform-google-monitoring/blob/main/Makefile) as a guide to run each Terraform command locally on Windows.
+
+```sh
+gcloud init # https://cloud.google.com/docs/authentication/gcloud
+gcloud auth application-default login
+make plan
+make apply
+make destroy
+```
+
+---
+
+## Contributions
+
+Contributions are always welcome. As such, this project uses the `main` branch as the source of truth to track changes.
+
+**Step 1**. Clone this project.
+
+```sh
+# Using SSH
+$ git clone git@github.com:nurdsoft/terraform-google-monitoring.git
+
+# Using HTTPS
+$ git clone https://github.com/nurdsoft/terraform-google-monitoring.git
+```
+
+**Step 2**. Checkout a feature branch: `git checkout -b feature/abc`.
+
+**Step 3**. Validate the change/s locally by executing the steps defined under [Test](#test).
+
+**Step 4**. If testing is successful, commit and push the new change/s to the remote.
+
+```sh
+$ git add file1 file2 ...
+
+$ git commit -m "Adding some change"
+
+$ git push --set-upstream origin feature/abc
+```
+
+**Step 5**. Once pushed, create a [PR](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request) and assign it to a member for review.
+
+- **Important Note**: It can be helpful to attach the `terraform plan` output in the PR.
+
+**Step 6**. A team member reviews/approves/merges the change/s.
+
+**Step 7**. Once merged, deploy the required changes as needed.
+
+**Step 8**. Once deployed, verify that the changes have been deployed.
+
+- If possible, please add a `plan` output using the feature branch so the member reviewing the PR has better visibility into the changes.
+
+---
+
 ## Architecture
 
 ```
@@ -124,62 +180,6 @@ The `pubsub-topic` submodule provisions the following resources:
 | `google_pubsub_topic` | The Pub/Sub topic that receives alert payloads from GCP Monitoring |
 | `google_monitoring_notification_channel` | A GCP Monitoring notification channel of type `pubsub` pointing to the topic |
 | `google_pubsub_topic_iam_member` | Grants `roles/pubsub.publisher` to the GCP Monitoring service account so it can publish alerts to the topic |
-
----
-
-## Test
-
-**Important Note**: This project includes a [Makefile](https://github.com/nurdsoft/terraform-google-monitoring/blob/main/Makefile) to speed up local development in Terraform. The `make` targets act as a wrapper around Terraform commands. As such, `make` has only been tested/verified on **Linux/Mac OS**. Though, it is possible to [install make using Chocolatey](https://community.chocolatey.org/packages/make), we **do not** guarantee this approach as it has not been tested/verified. You may use the commands in the [Makefile](https://github.com/nurdsoft/terraform-google-monitoring/blob/main/Makefile) as a guide to run each Terraform command locally on Windows.
-
-```sh
-gcloud init # https://cloud.google.com/docs/authentication/gcloud
-gcloud auth application-default login
-make plan
-make apply
-make destroy
-```
-
----
-
-## Contributions
-
-Contributions are always welcome. As such, this project uses the `main` branch as the source of truth to track changes.
-
-**Step 1**. Clone this project.
-
-```sh
-# Using SSH
-$ git clone git@github.com:nurdsoft/terraform-google-monitoring.git
-
-# Using HTTPS
-$ git clone https://github.com/nurdsoft/terraform-google-monitoring.git
-```
-
-**Step 2**. Checkout a feature branch: `git checkout -b feature/abc`.
-
-**Step 3**. Validate the change/s locally by executing the steps defined under [Test](#test).
-
-**Step 4**. If testing is successful, commit and push the new change/s to the remote.
-
-```sh
-$ git add file1 file2 ...
-
-$ git commit -m "Adding some change"
-
-$ git push --set-upstream origin feature/abc
-```
-
-**Step 5**. Once pushed, create a [PR](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request) and assign it to a member for review.
-
-- **Important Note**: It can be helpful to attach the `terraform plan` output in the PR.
-
-**Step 6**. A team member reviews/approves/merges the change/s.
-
-**Step 7**. Once merged, deploy the required changes as needed.
-
-**Step 8**. Once deployed, verify that the changes have been deployed.
-
-- If possible, please add a `plan` output using the feature branch so the member reviewing the PR has better visibility into the changes.
 
 ---
 
