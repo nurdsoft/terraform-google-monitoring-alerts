@@ -22,6 +22,111 @@ The project assumes the following:
 
 ---
 
+## Architecture
+
+```
+terraform-google-monitoring/
+├── main.tf              # Root: orchestrates submodules via enable_* flags
+├── variables.tf         # Root: all input variables
+├── outputs.tf           # Root: aggregated outputs
+├── versions.tf          # Root: Terraform + provider version constraints
+│
+└── modules/
+    ├── alert-policies/  # Submodule: GCP Monitoring alert policies
+    └── pubsub-topic/    # Submodule: Pub/Sub topic + notification channel + IAM
+```
+
+---
+
+## Usage
+
+### Pattern 1 — Root Module (Recommended)
+
+Use this when you want a single source to manage all monitoring components. Turn features on or off with feature flags.
+
+```hcl
+module "monitoring" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git?ref=main"
+
+  # Pub/Sub Topic + Notification Channel
+  enable_pubsub = true
+  project_id    = "my-project"
+  topic_name    = "monitoring-alerts"
+
+  # Alert Policies
+  enable_alert_policies = true
+  notification_channels = ["projects/my-project/notificationChannels/12345"]
+  alert_services_regex  = "service-a|service-b|service-c"
+}
+```
+
+### Pattern 2 — Submodule Directly
+
+Use this when you only need a specific component.
+
+```hcl
+# Pub/Sub Topic only
+module "pubsub" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/pubsub-topic?ref=main"
+
+  project_id = "my-project"
+  topic_name = "monitoring-alerts"
+}
+
+# Alert Policies only
+module "alert_policies" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/alert-policies?ref=main"
+
+  notification_channels = ["projects/my-project/notificationChannels/12345"]
+  alert_services_regex  = "service-a|service-b|service-c"
+}
+```
+
+---
+
+## Examples
+
+| Example | Description |
+|---|---|
+| [alert-policies](./examples/alert-policies) | Minimal setup using the root module with alert policies enabled |
+| [pubsub-topic](./examples/pubsub-topic) | Minimal setup using the root module to create a Pub/Sub topic and notification channel |
+
+---
+
+## Submodules
+
+| Module | Description |
+|---|---|
+| [alert-policies](./modules/alert-policies) | Creates GCP Monitoring alert policies for Cloud Run and Cloud SQL |
+| [pubsub-topic](./modules/pubsub-topic) | Creates a Pub/Sub topic, a GCP Monitoring notification channel, and the IAM binding required for GCP Monitoring to publish alerts |
+
+---
+
+## Alert Policies
+
+The `alert-policies` submodule provisions the following 4 alert policies out of the box:
+
+| # | Name | Resource | Condition | Severity | Default Threshold |
+|---|------|----------|-----------|----------|-------------------|
+| 1 | High Request Rate | Cloud Run | Request rate exceeds threshold | WARNING | 10 req/s for 60s |
+| 2 | Error Log Spike | Cloud Run | ERROR log count exceeds threshold | ERROR | > 1 in 60s |
+| 3 | CPU Utilization | Cloud SQL | CPU utilization exceeds threshold | WARNING | > 75% |
+| 4 | Disk Utilization | Cloud SQL | Disk utilization exceeds threshold | WARNING | > 50% |
+
+---
+
+## Pub/Sub Topic
+
+The `pubsub-topic` submodule provisions the following resources:
+
+| Resource | Description |
+|---|---|
+| `google_pubsub_topic` | The Pub/Sub topic that receives alert payloads from GCP Monitoring |
+| `google_monitoring_notification_channel` | A GCP Monitoring notification channel of type `pubsub` pointing to the topic |
+| `google_pubsub_topic_iam_member` | Grants `roles/pubsub.publisher` to the GCP Monitoring service account so it can publish alerts to the topic |
+
+---
+
 ## Test
 
 **Important Note**: This project includes a [Makefile](https://github.com/nurdsoft/terraform-google-monitoring/blob/main/Makefile) to speed up local development in Terraform. The `make` targets act as a wrapper around Terraform commands. As such, `make` has only been tested/verified on **Linux/Mac OS**. Though, it is possible to [install make using Chocolatey](https://community.chocolatey.org/packages/make), we **do not** guarantee this approach as it has not been tested/verified. You may use the commands in the [Makefile](https://github.com/nurdsoft/terraform-google-monitoring/blob/main/Makefile) as a guide to run each Terraform command locally on Windows.
@@ -33,6 +138,8 @@ make plan
 make apply
 make destroy
 ```
+
+---
 
 ## Contributions
 
@@ -76,80 +183,6 @@ $ git push --set-upstream origin feature/abc
 
 ---
 
-## Architecture
-
-```
-terraform-google-monitoring/
-├── main.tf              # Root: orchestrates submodules via enable_* flags
-├── variables.tf         # Root: all input variables
-├── outputs.tf           # Root: aggregated outputs
-├── versions.tf          # Root: Terraform + provider version constraints
-│
-└── modules/
-    └── alert-policies/  # Submodule: GCP Monitoring alert policies
-```
-
----
-
-## Usage
-
-### Pattern 1 — Root Module (Recommended)
-
-Use this when you want a single source to manage all monitoring components. Turn features on or off with feature flags.
-
-```hcl
-module "monitoring" {
-  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git?ref=main"
-
-  enable_alert_policies = true
-
-  notification_channels = ["projects/my-project/notificationChannels/12345"]
-  alert_services_regex     = "service-a|service-b|service-c"
-}
-```
-
-### Pattern 2 — Submodule Directly
-
-Use this when you only need a specific component.
-
-```hcl
-module "alert_policies" {
-  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/alert-policies?ref=main"
-
-  notification_channels = ["projects/my-project/notificationChannels/12345"]
-  alert_services_regex     = "service-a|service-b|service-c"
-}
-```
-
----
-
-## Examples
-
-| Example | Description |
-|---|---|
-| [alert-policies](./examples/alert-policies) | Minimal setup using the root module with alert policies enabled |
-
----
-
-## Submodules
-
-| Module | Description |
-|---|---|
-| [alert-policies](./modules/alert-policies) | Creates GCP Monitoring alert policies for Cloud Run and Cloud SQL |
-
----
-
-## Alert Policies
-
-The `alert-policies` submodule provisions the following 4 alert policies out of the box:
-
-| # | Name | Resource | Condition | Severity | Default Threshold |
-|---|------|----------|-----------|----------|-------------------|
-| 1 | High Request Rate | Cloud Run | Request rate exceeds threshold | WARNING | 10 req/s for 60s |
-| 2 | Error Log Spike | Cloud Run | ERROR log count exceeds threshold | ERROR | > 1 in 60s |
-| 3 | CPU Utilization | Cloud SQL | CPU utilization exceeds threshold | WARNING | > 75% |
-| 4 | Disk Utilization | Cloud SQL | Disk utilization exceeds threshold | WARNING | > 50% |
-
 ## Requirements
 
 | Name | Version |
@@ -173,14 +206,25 @@ The `alert-policies` submodule provisions the following 4 alert policies out of 
 
 | Name | Description | Type | Default | Required |
 |---|---|---|---|---|
+| `enable_pubsub` | Set to true to deploy the Pub/Sub topic and GCP Monitoring notification channel | `bool` | `false` | no |
 | `enable_alert_policies` | Set to true to deploy GCP Monitoring alert policies | `bool` | `true` | no |
+
+### Pub/Sub Topic
+
+| Name | Description | Type | Default | Required |
+|---|---|---|---|---|
+| `project_id` | The GCP project ID. Required when `enable_pubsub` is true | `string` | `null` | yes (if pubsub enabled) |
+| `topic_name` | The name of the Pub/Sub topic that receives GCP Monitoring alert notifications | `string` | `"monitoring-alerts"` | no |
+| `message_retention_duration` | How long to retain unacknowledged messages in the topic (e.g. `"86400s"` for 1 day) | `string` | `"86400s"` | no |
+| `notification_channel_display_name` | Display name for the GCP Monitoring notification channel | `string` | `"Monitoring Alerts Pub/Sub Channel"` | no |
+| `monitoring_publisher_role` | The IAM role granted to the GCP Monitoring service account to publish to the topic | `string` | `"roles/pubsub.publisher"` | no |
 
 ### Alert Policies — Shared
 
 | Name | Description | Type | Default | Required |
 |---|---|---|---|---|
-| `notification_channels` | List of fully-qualified GCP Monitoring notification channel resource IDs to attach to all alert policies (e.g. `projects/my-project/notificationChannels/12345`) | `list(string)` | n/a | yes |
-| `alert_services_regex` | Regex pattern used to match Cloud Run service names (e.g. `service-a\|service-b`) | `string` | n/a | yes |
+| `notification_channels` | List of fully-qualified GCP Monitoring notification channel resource IDs to attach to all alert policies (e.g. `projects/my-project/notificationChannels/12345`) | `list(string)` | `[]` | yes (if alert policies enabled) |
+| `alert_services_regex` | Regex pattern used to match Cloud Run service names (e.g. `service-a\|service-b`) | `string` | `""` | yes (if alert policies enabled) |
 
 ### Alert Policies — Cloud Run High Request Rate
 
@@ -218,12 +262,23 @@ The `alert-policies` submodule provisions the following 4 alert policies out of 
 
 ## Outputs
 
+### Pub/Sub Topic
+
+| Name | Description |
+|---|---|
+| `topic_id` | The fully-qualified ID of the Pub/Sub topic. Empty string if pubsub is disabled |
+| `topic_name` | The short name of the Pub/Sub topic. Empty string if pubsub is disabled |
+| `notification_channel_id` | The fully-qualified ID of the GCP Monitoring notification channel. Empty string if pubsub is disabled |
+| `notification_channel_name` | The resource name of the GCP Monitoring notification channel. Pass this as `notification_channels` to the alert-policies module. Empty string if pubsub is disabled |
+
+### Alert Policies
+
 | Name | Description |
 |---|---|
 | `alert_policy_ids` | Map of alert policy keys to their GCP resource IDs. Empty map if alert policies are disabled |
 | `alert_policy_names` | Map of alert policy keys to their GCP resource names. Empty map if alert policies are disabled |
 
-### Output Keys
+#### Alert Policy Output Keys
 
 | Key | Alert Policy |
 |---|---|

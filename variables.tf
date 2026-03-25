@@ -2,10 +2,50 @@
 # Feature Flags
 # ------------------------------------------------------------------------------
 
+variable "enable_pubsub" {
+  description = "Set to true to deploy the Pub/Sub topic and GCP Monitoring notification channel."
+  type        = bool
+  default     = false
+}
+
 variable "enable_alert_policies" {
   description = "Set to true to deploy GCP Monitoring alert policies."
   type        = bool
   default     = true
+}
+
+# ------------------------------------------------------------------------------
+# Pub/Sub
+# ------------------------------------------------------------------------------
+
+variable "project_id" {
+  description = "The GCP project ID. Required when enable_pubsub is true."
+  type        = string
+  default     = null
+}
+
+variable "topic_name" {
+  description = "The name of the Pub/Sub topic that receives GCP Monitoring alert notifications."
+  type        = string
+  default     = "monitoring-alerts"
+}
+
+variable "message_retention_duration" {
+  description = "How long to retain unacknowledged messages in the topic (e.g. \"86400s\" for 1 day)."
+  type        = string
+  default     = "86400s"
+}
+
+variable "notification_channel_display_name" {
+  description = "Display name for the GCP Monitoring notification channel that publishes alerts to the Pub/Sub topic."
+  type        = string
+  default     = "Monitoring Alerts Pub/Sub Channel"
+}
+
+variable "monitoring_publisher_role" {
+  description = "The IAM role granted to the GCP Monitoring service account to allow it to publish alert messages to the Pub/Sub topic."
+  type        = string
+  default     = "roles/pubsub.publisher"
 }
 
 # ------------------------------------------------------------------------------
@@ -17,11 +57,13 @@ variable "notification_channels" {
     Identifies the notification channels to which notifications should be sent when incidents are opened or closed or when new violations occur on an already opened incident. Each element of this array corresponds to the name field in each of the NotificationChannel objects that are returned from the notificationChannels.list method. The syntax of the entries in this field is projects/[PROJECT_ID]/notificationChannels/[CHANNEL_ID]
   EOT
   type        = list(string)
+  default     = []
 }
 
 variable "alert_services_regex" {
   description = "Regex pattern used to match Cloud Run service names for request-rate and error-log alerts (e.g. \"service-a|service-b\")."
   type        = string
+  default     = ""
 }
 
 # ------------------------------------------------------------------------------
