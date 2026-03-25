@@ -1,9 +1,33 @@
 # Root module outputs
 # Aggregates outputs from submodules
 
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
+# Pub/Sub
+# ------------------------------------------------------------------------------
+
+output "topic_id" {
+  description = "The fully-qualified ID of the Pub/Sub topic. Empty string if pubsub is disabled."
+  value       = var.enable_pubsub ? module.pubsub[0].topic_id : ""
+}
+
+output "topic_name" {
+  description = "The short name of the Pub/Sub topic. Empty string if pubsub is disabled."
+  value       = var.enable_pubsub ? module.pubsub[0].topic_name : ""
+}
+
+output "notification_channel_id" {
+  description = "The fully-qualified ID of the GCP Monitoring notification channel. Empty string if pubsub is disabled."
+  value       = var.enable_pubsub ? module.pubsub[0].notification_channel_id : ""
+}
+
+output "notification_channel_name" {
+  description = "The resource name of the GCP Monitoring notification channel. Pass this as notification_channels to the alert-policies module. Empty string if pubsub is disabled."
+  value       = var.enable_pubsub ? module.pubsub[0].notification_channel_name : ""
+}
+
+# ------------------------------------------------------------------------------
 # Alert Policies
-# ---------------------------------------------------------------------------
+# ------------------------------------------------------------------------------
 
 output "alert_policy_ids" {
   description = "Map of alert policy keys to their GCP resource IDs. Empty map if alert policies are disabled."
