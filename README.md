@@ -88,8 +88,9 @@ terraform-google-monitoring/
 ├── versions.tf          # Root: Terraform + provider version constraints
 │
 └── modules/
-    ├── alert-policies/  # Submodule: GCP Monitoring alert policies
-    └── pubsub-topic/    # Submodule: Pub/Sub topic + notification channel + IAM
+    ├── alert-policies/      # Submodule: GCP Monitoring alert policies
+    ├── pubsub-topic/        # Submodule: Pub/Sub topic + notification channel + IAM
+    └── cloud-function-gen2/ # Submodule: Cloud Function Gen 2 with Pub/Sub trigger
 ```
 
 ---
@@ -136,6 +137,22 @@ module "alert_policies" {
   notification_channels = ["projects/my-project/notificationChannels/12345"]
   alert_services_regex  = "service-a|service-b|service-c"
 }
+
+# Cloud Function Gen 2 only
+module "cloud_function" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/cloud-function-gen2?ref=main"
+
+  project_id           = "my-project"
+  region               = "us-central1"
+  function_name        = "slack-alert-formatter"
+  function_source_dir  = "../../functions/alertformatter"
+  function_entry_point = "FormatAlert"
+  pubsub_topic_id      = "projects/my-project/topics/monitoring-alerts"
+
+  environment_variables = {
+    SLACK_WEBHOOK_URL = var.slack_webhook_url
+  }
+}
 ```
 
 ---
@@ -146,6 +163,7 @@ module "alert_policies" {
 |---|---|
 | [alert-policies](./examples/alert-policies) | Minimal setup using the root module with alert policies enabled |
 | [pubsub-topic](./examples/pubsub-topic) | Minimal setup using the root module to create a Pub/Sub topic and notification channel |
+| [cloud-function-gen2](./examples/cloud-function-gen2) | Deploy a Cloud Function Gen 2 triggered by Pub/Sub messages |
 
 ---
 
@@ -155,6 +173,7 @@ module "alert_policies" {
 |---|---|
 | [alert-policies](./modules/alert-policies) | Creates GCP Monitoring alert policies for Cloud Run and Cloud SQL |
 | [pubsub-topic](./modules/pubsub-topic) | Creates a Pub/Sub topic, a GCP Monitoring notification channel, and the IAM binding required for GCP Monitoring to publish alerts |
+| [cloud-function-gen2](./modules/cloud-function-gen2) | Deploys a Cloud Function Gen 2 triggered by Pub/Sub messages with automatic source code packaging and deployment |
 
 ---
 
