@@ -23,10 +23,10 @@ variable "pubsub_topic_id" {
   type        = string
 }
 
-variable "environment_variables" {
-  description = "A map of environment variables to pass to the Cloud Function."
-  type        = map(string)
-  default     = {}
+variable "slack_webhook_url" {
+  description = "The Slack webhook URL for sending alerts."
+  type        = string
+  sensitive   = true
 }
 
 # ------------------------------------------------------------------------------

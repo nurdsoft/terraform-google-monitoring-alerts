@@ -14,5 +14,7 @@ module "monitoring" {
   pubsub_topic_id       = var.pubsub_topic_id
   
   # Pass environment variables to the Cloud Function (e.g., API keys, webhook URLs, config values)
-  environment_variables = var.environment_variables
+  environment_variables = {
+    SLACK_WEBHOOK_URL = var.slack_webhook_url
+  }
 }
