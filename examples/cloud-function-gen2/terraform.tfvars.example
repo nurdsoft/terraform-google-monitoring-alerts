@@ -1,0 +1,6 @@
+project_id           = "your-project-id"
+region               = "us-central1"
+function_source_dir  = "./sample-function"
+function_entry_point = "HelloWorld"
+pubsub_topic_id      = "projects/your-project-id/topics/test-topic"
+slack_webhook_url    = "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
