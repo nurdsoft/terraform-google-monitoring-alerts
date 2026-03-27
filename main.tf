@@ -1,6 +1,6 @@
 # Root module - orchestrates submodules
-# Currently supports: alert-policies, pubsub
-# Future: log-metrics, cloud-function
+# Currently supports: alert-policies, pubsub, cloud-function-gen2
+# Future: log-metrics
 
 module "pubsub" {
   source = "./modules/pubsub-topic"
@@ -31,4 +31,26 @@ module "alert_policies" {
   cpu_duration                    = var.cpu_duration
   disk_threshold                  = var.disk_threshold
   disk_duration                   = var.disk_duration
+}
+
+module "cloud_function" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/cloud-function-gen2?ref=0.3.0"
+  count  = var.enable_cloud_function ? 1 : 0
+
+  project_id              = var.project_id
+  region                  = var.region
+  function_name           = var.function_name
+  function_description    = var.function_description
+  function_source_dir     = var.function_source_dir
+  function_runtime        = var.function_runtime
+  function_entry_point    = var.function_entry_point
+  pubsub_topic_id         = var.pubsub_topic_id
+  function_bucket_name    = var.function_bucket_name
+  max_instance_count      = var.max_instance_count
+  available_memory        = var.available_memory
+  timeout_seconds         = var.timeout_seconds
+  environment_variables   = var.environment_variables
+  event_trigger_type      = var.event_trigger_type
+  retry_policy            = var.retry_policy
+  bucket_lifecycle_age_days = var.bucket_lifecycle_age_days
 }

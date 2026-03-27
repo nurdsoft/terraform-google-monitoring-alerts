@@ -38,3 +38,32 @@ output "alert_policy_names" {
   description = "Map of alert policy keys to their GCP resource names. Empty map if alert policies are disabled."
   value       = var.enable_alert_policies ? module.alert_policies[0].alert_policy_names : {}
 }
+
+# ------------------------------------------------------------------------------
+# Cloud Function Gen 2
+# ------------------------------------------------------------------------------
+
+output "function_id" {
+  description = "The fully-qualified ID of the Cloud Function. Empty string if cloud function is disabled."
+  value       = var.enable_cloud_function ? module.cloud_function[0].function_id : ""
+}
+
+output "function_name" {
+  description = "The name of the Cloud Function. Empty string if cloud function is disabled."
+  value       = var.enable_cloud_function ? module.cloud_function[0].function_name : ""
+}
+
+output "function_url" {
+  description = "The URL of the Cloud Function service. Empty string if cloud function is disabled."
+  value       = var.enable_cloud_function ? module.cloud_function[0].function_url : ""
+}
+
+output "bucket_name" {
+  description = "The name of the GCS bucket storing the function source code. Empty string if cloud function is disabled."
+  value       = var.enable_cloud_function ? module.cloud_function[0].bucket_name : ""
+}
+
+output "bucket_url" {
+  description = "The URL of the GCS bucket. Empty string if cloud function is disabled."
+  value       = var.enable_cloud_function ? module.cloud_function[0].bucket_url : ""
+}
