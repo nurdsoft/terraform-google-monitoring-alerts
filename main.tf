@@ -34,7 +34,7 @@ module "alert_policies" {
 }
 
 module "cloud_function" {
-  source = "./modules/cloud-function-gen2"
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/cloud-function-gen2?ref=0.3.0"
   count  = var.enable_cloud_function ? 1 : 0
 
   project_id              = var.project_id
