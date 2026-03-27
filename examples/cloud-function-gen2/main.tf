@@ -5,7 +5,7 @@
 # It assumes a Pub/Sub topic already exists and passes its ID to the module.
 # -----------------------------------------------------------------------------
 module "monitoring" {
-  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git?ref=main"
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git?ref=0.3.0"
   enable_cloud_function = true
   project_id            = var.project_id
   region                = var.region
