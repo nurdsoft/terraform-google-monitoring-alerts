@@ -67,3 +67,22 @@ output "bucket_url" {
   description = "The URL of the GCS bucket. Empty string if cloud function is disabled."
   value       = var.enable_cloud_function ? module.cloud_function[0].bucket_url : ""
 }
+
+# ------------------------------------------------------------------------------
+# Log Metric
+# ------------------------------------------------------------------------------
+
+output "metric_id" {
+  description = "The fully-qualified ID of the log-based metric. Empty string if log metric is disabled."
+  value       = var.enable_log_metric ? module.log_metric[0].metric_id : ""
+}
+
+output "metric_name" {
+  description = "The name of the log-based metric. Empty string if log metric is disabled."
+  value       = var.enable_log_metric ? module.log_metric[0].metric_name : ""
+}
+
+output "metric_descriptor_type" {
+  description = "The metric descriptor type. Empty string if log metric is disabled."
+  value       = var.enable_log_metric ? module.log_metric[0].metric_descriptor_type : ""
+}

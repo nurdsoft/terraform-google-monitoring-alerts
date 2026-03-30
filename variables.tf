@@ -20,6 +20,12 @@ variable "enable_cloud_function" {
   default     = false
 }
 
+variable "enable_log_metric" {
+  description = "Set to true to deploy the log-based metric."
+  type        = bool
+  default     = false
+}
+
 # ------------------------------------------------------------------------------
 # Pub/Sub
 # ------------------------------------------------------------------------------
@@ -252,4 +258,104 @@ variable "retry_policy" {
   description = "The retry policy for failed function executions."
   type        = string
   default     = "RETRY_POLICY_DO_NOT_RETRY"
+}
+
+# ------------------------------------------------------------------------------
+# Log Metric
+# ------------------------------------------------------------------------------
+
+variable "metric_name" {
+  description = "The name of the log-based metric. Required when enable_log_metric is true."
+  type        = string
+  default     = null
+}
+
+variable "metric_filter" {
+  description = "The filter to apply when extracting logs for the metric. Required when enable_log_metric is true."
+  type        = string
+  default     = null
+}
+
+variable "metric_bucket_name" {
+  description = "The log bucket name. If not provided, uses the default _Default bucket."
+  type        = string
+  default     = null
+}
+
+variable "metric_description" {
+  description = "A description of the log-based metric."
+  type        = string
+  default     = null
+}
+
+variable "metric_kind" {
+  description = "The kind of measurement (DELTA, GAUGE, or CUMULATIVE)."
+  type        = string
+  default     = "DELTA"
+}
+
+variable "metric_value_type" {
+  description = "The type of data (INT64, DOUBLE, BOOL, STRING, or DISTRIBUTION)."
+  type        = string
+  default     = "INT64"
+}
+
+variable "metric_unit" {
+  description = "The unit of measurement."
+  type        = string
+  default     = null
+}
+
+variable "metric_display_name" {
+  description = "The display name for the metric descriptor."
+  type        = string
+  default     = null
+}
+
+variable "metric_labels" {
+  description = "List of labels for the metric descriptor."
+  type = list(object({
+    key         = string
+    value_type  = string
+    description = string
+  }))
+  default = []
+}
+
+variable "metric_label_extractors" {
+  description = "Map of label keys to extraction expressions."
+  type        = map(string)
+  default     = {}
+}
+
+variable "metric_bucket_options" {
+  description = "Bucket options for DISTRIBUTION metrics."
+  type = object({
+    linear_buckets = optional(object({
+      num_finite_buckets = number
+      width              = number
+      offset             = number
+    }))
+    exponential_buckets = optional(object({
+      num_finite_buckets = number
+      growth_factor      = number
+      scale              = number
+    }))
+    explicit_buckets = optional(object({
+      bounds = list(number)
+    }))
+  })
+  default = null
+}
+
+variable "wait_for_metric" {
+  description = "Whether to wait after creating the metric before proceeding (useful when creating alert policies that depend on this metric)."
+  type        = bool
+  default     = false
+}
+
+variable "wait_duration" {
+  description = "How long to wait after creating the metric (e.g. '60s')."
+  type        = string
+  default     = "60s"
 }
