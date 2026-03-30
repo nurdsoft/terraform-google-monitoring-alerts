@@ -90,7 +90,8 @@ terraform-google-monitoring/
 └── modules/
     ├── alert-policies/      # Submodule: GCP Monitoring alert policies
     ├── pubsub-topic/        # Submodule: Pub/Sub topic + notification channel + IAM
-    └── cloud-function-gen2/ # Submodule: Cloud Function Gen 2 with Pub/Sub trigger
+    ├── cloud-function-gen2/ # Submodule: Cloud Function Gen 2 with Pub/Sub trigger
+    └── log-metric/          # Submodule: Log-based metrics for custom monitoring
 ```
 
 ---
@@ -153,6 +154,29 @@ module "cloud_function" {
     SLACK_WEBHOOK_URL = var.slack_webhook_url
   }
 }
+
+# Log Metric only
+module "log_metric" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/log-metric?ref=main"
+
+  project_id  = "my-project"
+  metric_name = "custom_error_count"
+  filter      = "resource.type=\"cloud_run_revision\" AND severity>=ERROR"
+  metric_kind = "DELTA"
+  value_type  = "INT64"
+
+  labels = [
+    {
+      key         = "service_name"
+      value_type  = "STRING"
+      description = "Cloud Run service name"
+    }
+  ]
+
+  label_extractors = {
+    service_name = "EXTRACT(resource.labels.service_name)"
+  }
+}
 ```
 
 ---
@@ -164,6 +188,7 @@ module "cloud_function" {
 | [alert-policies](./examples/alert-policies) | Minimal setup using the root module with alert policies enabled |
 | [pubsub-topic](./examples/pubsub-topic) | Minimal setup using the root module to create a Pub/Sub topic and notification channel |
 | [cloud-function-gen2](./examples/cloud-function-gen2) | Deploy a Cloud Function Gen 2 triggered by Pub/Sub messages |
+| [log-metric](./examples/log-metric) | Create a log-based metric for custom monitoring and alerting |
 
 ---
 
@@ -174,6 +199,7 @@ module "cloud_function" {
 | [alert-policies](./modules/alert-policies) | Creates GCP Monitoring alert policies for Cloud Run and Cloud SQL |
 | [pubsub-topic](./modules/pubsub-topic) | Creates a Pub/Sub topic, a GCP Monitoring notification channel, and the IAM binding required for GCP Monitoring to publish alerts |
 | [cloud-function-gen2](./modules/cloud-function-gen2) | Deploys a Cloud Function Gen 2 triggered by Pub/Sub messages with automatic source code packaging and deployment |
+| [log-metric](./modules/log-metric) | Creates log-based metrics from Cloud Logging filters for custom monitoring and alerting |
 
 ---
 
@@ -227,6 +253,8 @@ The `pubsub-topic` submodule provisions the following resources:
 |---|---|---|---|---|
 | `enable_pubsub` | Set to true to deploy the Pub/Sub topic and GCP Monitoring notification channel | `bool` | `false` | no |
 | `enable_alert_policies` | Set to true to deploy GCP Monitoring alert policies | `bool` | `true` | no |
+| `enable_cloud_function` | Set to true to deploy the Cloud Function Gen 2 | `bool` | `false` | no |
+| `enable_log_metric` | Set to true to deploy the log-based metric | `bool` | `false` | no |
 
 ### Pub/Sub Topic
 
@@ -277,6 +305,24 @@ The `pubsub-topic` submodule provisions the following resources:
 | `disk_threshold` | Disk utilization threshold as a decimal fraction (0.0–1.0). Default is 0.50 (50%) | `number` | `0.50` | no |
 | `disk_duration` | Duration the disk utilization must remain above the threshold before the alert fires | `string` | `"0s"` | no |
 
+### Log Metric
+
+| Name | Description | Type | Default | Required |
+|---|---|---|---|---|
+| `metric_name` | The name of the log-based metric. Required when `enable_log_metric` is true | `string` | `null` | yes (if log metric enabled) |
+| `metric_filter` | The filter to apply when extracting logs for the metric. Required when `enable_log_metric` is true | `string` | `null` | yes (if log metric enabled) |
+| `metric_bucket_name` | The log bucket name. If not provided, uses the default _Default bucket | `string` | `null` | no |
+| `metric_description` | A description of the log-based metric | `string` | `null` | no |
+| `metric_kind` | The kind of measurement (DELTA, GAUGE, or CUMULATIVE) | `string` | `"DELTA"` | no |
+| `metric_value_type` | The type of data (INT64, DOUBLE, BOOL, STRING, or DISTRIBUTION) | `string` | `"INT64"` | no |
+| `metric_unit` | The unit of measurement | `string` | `null` | no |
+| `metric_display_name` | The display name for the metric descriptor | `string` | `null` | no |
+| `metric_labels` | List of labels for the metric descriptor | `list(object)` | `[]` | no |
+| `metric_label_extractors` | Map of label keys to extraction expressions | `map(string)` | `{}` | no |
+| `metric_bucket_options` | Bucket options for DISTRIBUTION metrics | `object` | `null` | no |
+| `wait_for_metric` | Whether to wait after creating the metric before proceeding | `bool` | `false` | no |
+| `wait_duration` | How long to wait after creating the metric (e.g. '60s') | `string` | `"60s"` | no |
+
 ---
 
 ## Outputs
@@ -296,6 +342,24 @@ The `pubsub-topic` submodule provisions the following resources:
 |---|---|
 | `alert_policy_ids` | Map of alert policy keys to their GCP resource IDs. Empty map if alert policies are disabled |
 | `alert_policy_names` | Map of alert policy keys to their GCP resource names. Empty map if alert policies are disabled |
+
+### Cloud Function Gen 2
+
+| Name | Description |
+|---|---|
+| `function_id` | The fully-qualified ID of the Cloud Function. Empty string if cloud function is disabled |
+| `function_name` | The name of the Cloud Function. Empty string if cloud function is disabled |
+| `function_url` | The URL of the Cloud Function service. Empty string if cloud function is disabled |
+| `bucket_name` | The name of the GCS bucket storing the function source code. Empty string if cloud function is disabled |
+| `bucket_url` | The URL of the GCS bucket. Empty string if cloud function is disabled |
+
+### Log Metric
+
+| Name | Description |
+|---|---|
+| `metric_id` | The fully-qualified ID of the log-based metric. Empty string if log metric is disabled |
+| `metric_name` | The name of the log-based metric. Empty string if log metric is disabled |
+| `metric_descriptor_type` | The metric descriptor type. Empty string if log metric is disabled |
 
 #### Alert Policy Output Keys
 

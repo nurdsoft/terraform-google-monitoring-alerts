@@ -1,6 +1,5 @@
 # Root module - orchestrates submodules
-# Currently supports: alert-policies, pubsub, cloud-function-gen2
-# Future: log-metrics
+# Currently supports: alert-policies, pubsub, cloud-function-gen2, log-metric
 
 module "pubsub" {
   source = "./modules/pubsub-topic"
@@ -53,4 +52,24 @@ module "cloud_function" {
   event_trigger_type      = var.event_trigger_type
   retry_policy            = var.retry_policy
   bucket_lifecycle_age_days = var.bucket_lifecycle_age_days
+}
+
+module "log_metric" {
+  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/log-metric?ref=0.4.0"
+  count  = var.enable_log_metric ? 1 : 0
+
+  project_id        = var.project_id
+  metric_name       = var.metric_name
+  filter            = var.metric_filter
+  bucket_name       = var.metric_bucket_name
+  description       = var.metric_description
+  metric_kind       = var.metric_kind
+  value_type        = var.metric_value_type
+  unit              = var.metric_unit
+  display_name      = var.metric_display_name
+  labels            = var.metric_labels
+  label_extractors  = var.metric_label_extractors
+  bucket_options    = var.metric_bucket_options
+  wait_for_metric   = var.wait_for_metric
+  wait_duration     = var.wait_duration
 }

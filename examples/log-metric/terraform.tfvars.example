@@ -1,0 +1,17 @@
+project_id    = "your-project-id"
+metric_name   = "services_error_count"
+metric_filter = "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=~\"service-a|service-b\" AND severity>=ERROR"
+
+metric_labels = [
+  {
+    key         = "service_name"
+    value_type  = "STRING"
+    description = "Cloud Run service name"
+  }
+]
+
+label_extractors = {
+  service_name = "EXTRACT(resource.labels.service_name)"
+}
+
+wait_for_metric = true
