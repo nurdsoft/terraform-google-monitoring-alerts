@@ -8,12 +8,12 @@ variable "metric_name" {
   type        = string
 }
 
-variable "metric_filter" {
+variable "filter" {
   description = "The filter to apply when extracting logs for the metric."
   type        = string
 }
 
-variable "metric_labels" {
+variable "labels" {
   description = "List of labels for the metric descriptor."
   type = list(object({
     key         = string
