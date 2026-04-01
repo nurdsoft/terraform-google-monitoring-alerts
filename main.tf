@@ -1,9 +1,10 @@
-# Root module - orchestrates submodules
-# Currently supports: alert-policies, pubsub, cloud-function-gen2, log-metric
+# Root module - orchestrates submodules using Terraform Registry modules
+# Currently supports: alert-policies, pubsub, cloud-function, log-metric
 
 module "pubsub" {
-  source = "./modules/pubsub-topic"
-  count  = var.enable_pubsub ? 1 : 0
+  source  = "nurdsoft/pubsub-topic/google"
+  version = "1.0.0"
+  count   = var.enable_pubsub ? 1 : 0
 
   project_id                        = var.project_id
   topic_name                        = var.topic_name
@@ -13,8 +14,9 @@ module "pubsub" {
 }
 
 module "alert_policies" {
-  source = "./modules/alert-policies"
-  count  = var.enable_alert_policies ? 1 : 0
+  source  = "nurdsoft/alert-policies/google"
+  version = "1.0.0"
+  count   = var.enable_alert_policies ? 1 : 0
 
   notification_channels           = var.notification_channels
   alert_services_regex            = var.alert_services_regex
@@ -33,43 +35,46 @@ module "alert_policies" {
 }
 
 module "cloud_function" {
-  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/cloud-function-gen2?ref=0.3.0"
-  count  = var.enable_cloud_function ? 1 : 0
+  source  = "nurdsoft/cloud-function/google"
+  version = "1.0.0"
+  count   = var.enable_cloud_function ? 1 : 0
 
-  project_id              = var.project_id
-  region                  = var.region
-  function_name           = var.function_name
-  function_description    = var.function_description
-  function_source_dir     = var.function_source_dir
-  function_runtime        = var.function_runtime
-  function_entry_point    = var.function_entry_point
-  pubsub_topic_id         = var.pubsub_topic_id
-  function_bucket_name    = var.function_bucket_name
-  max_instance_count      = var.max_instance_count
-  available_memory        = var.available_memory
-  timeout_seconds         = var.timeout_seconds
-  environment_variables   = var.environment_variables
-  event_trigger_type      = var.event_trigger_type
-  retry_policy            = var.retry_policy
+  project_id                = var.project_id
+  region                    = var.region
+  function_name             = var.function_name
+  function_description      = var.function_description
+  function_source_dir       = var.function_source_dir
+  function_runtime          = var.function_runtime
+  function_entry_point      = var.function_entry_point
+  # Use pubsub module output if enabled, otherwise use provided variable
+  pubsub_topic_id           = var.enable_pubsub ? module.pubsub[0].topic_id : var.pubsub_topic_id
+  function_bucket_name      = var.function_bucket_name
+  max_instance_count        = var.max_instance_count
+  available_memory          = var.available_memory
+  timeout_seconds           = var.timeout_seconds
+  environment_variables     = var.environment_variables
+  event_trigger_type        = var.event_trigger_type
+  retry_policy              = var.retry_policy
   bucket_lifecycle_age_days = var.bucket_lifecycle_age_days
 }
 
 module "log_metric" {
-  source = "git::https://github.com/nurdsoft/terraform-google-monitoring.git//modules/log-metric?ref=0.4.0"
-  count  = var.enable_log_metric ? 1 : 0
+  source  = "nurdsoft/log-metrics/google"
+  version = "1.0.0"
+  count   = var.enable_log_metric ? 1 : 0
 
-  project_id        = var.project_id
-  metric_name       = var.metric_name
-  filter            = var.metric_filter
-  bucket_name       = var.metric_bucket_name
-  description       = var.metric_description
-  metric_kind       = var.metric_kind
-  value_type        = var.metric_value_type
-  unit              = var.metric_unit
-  display_name      = var.metric_display_name
-  labels            = var.metric_labels
-  label_extractors  = var.metric_label_extractors
-  bucket_options    = var.metric_bucket_options
-  wait_for_metric   = var.wait_for_metric
-  wait_duration     = var.wait_duration
+  project_id       = var.project_id
+  metric_name      = var.metric_name
+  filter           = var.metric_filter
+  bucket_name      = var.metric_bucket_name
+  description      = var.metric_description
+  metric_kind      = var.metric_kind
+  value_type       = var.metric_value_type
+  unit             = var.metric_unit
+  display_name     = var.metric_display_name
+  labels           = var.metric_labels
+  label_extractors = var.metric_label_extractors
+  bucket_options   = var.metric_bucket_options
+  wait_for_metric  = var.wait_for_metric
+  wait_duration    = var.wait_duration
 }
